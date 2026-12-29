@@ -383,5 +383,305 @@ svg.tether-layer {
   <b>Rules:</b> Start with <b>25 Energy</b>. Stepping onto <span style="color:#34d399;font-weight:bold;">+N</span> tiles increases energy; <span style="color:#fb7185;font-weight:bold;">−N</span> tiles decrease energy (blocked tokens = 0). <b>P+</b> / <b>P−</b> gates require matching token polarity. Max tether = 3.
 </div>
 <button class="reset-btn" onclick="resetGame()">Reset Match</button>
+
+  <script>
+  const SIZE = 10;
+  const MAX_TETHER = 3;
+  const INITIAL_ENERGY = 25;
+  const SWAP_COST = 3;
+
+  // 0: empty, 1: wall, 2: P+ polarity gate, 3: P- polarity gate
+  const boardLayout = [
+    [0,0,0,1,0,0,1,0,0,0],
+    [0,1,0,0,0,0,0,0,1,0],
+    [0,0,2,2,0,0,3,3,0,0],
+    [1,0,2,0,1,1,0,3,0,1],
+    [0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0],
+    [1,0,3,0,1,1,0,2,0,1],
+    [0,0,3,3,0,0,2,2,0,0],
+    [0,1,0,0,0,0,0,0,1,0],
+    [0,0,0,1,0,0,1,0,0,0]
+  ];
+
+  // Signed energy delta per square (+ increases energy, - decreases energy, 0 for walls)
+  const energyGrid = [
+    [-1,-1,-1, 0,+2,+2, 0,-1,-1,-1],
+    [-1, 0,+2,-2,-1,-1,-2,+2, 0,-1],
+    [-1,+1,-2,-3,+2,+2,-3,-2,+1,-1],
+    [ 0,-2,+3,-1, 0, 0,-1,+3,-2, 0],
+    [+2,-1,-2,+1,-3,-3,+1,-2,-1,+2],
+    [+2,-1,-2,+1,-3,-3,+1,-2,-1,+2],
+    [ 0,-2,+3,-1, 0, 0,-1,+3,-2, 0],
+    [-1,+1,-2,-3,+2,+2,-3,-2,+1,-1],
+    [-1, 0,+2,-2,-1,-1,-2,+2, 0,-1],
+    [-1,-1,-1, 0,+2,+2, 0,-1,-1,-1]
+  ];
+
+  let turn = 1;
+  let gameOver = false;
+  let players = {};
+
+  function initPlayers() {
+    players = {
+      1: {
+        tokens: [{ x: 0, y: 0 }, { x: 2, y: 0 }],
+        exits: [{ x: 7, y: 9 }, { x: 9, y: 9 }],
+        energy: INITIAL_ENERGY,
+        polarity: 1
+      },
+      2: {
+        tokens: [{ x: 7, y: 0 }, { x: 9, y: 0 }],
+        exits: [{ x: 0, y: 9 }, { x: 2, y: 9 }],
+        energy: INITIAL_ENERGY,
+        polarity: -1
+      }
+    };
+  }
+
+  function resetGame() {
+    turn = 1;
+    gameOver = false;
+    initPlayers();
+    setStatus("Player 1's turn — Use <b>Arrow Keys</b> or <b>WASD</b> to move both linked tokens simultaneously.");
+    render();
+  }
+
+  function manhattan(a, b) {
+    return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+  }
+
+  function canEnter(x, y, playerNum) {
+    if (x < 0 || x >= SIZE || y < 0 || y >= SIZE) return false;
+    const cellType = boardLayout[y][x];
+    if (cellType === 1) return false;
+
+    const pol = players[playerNum].polarity;
+    if (cellType === 2 && pol !== 1) return false;
+    if (cellType === 3 && pol !== -1) return false;
+
+    return true;
+  }
+
+  function moveActivePlayer(dx, dy) {
+    if (gameOver) return;
+    const p = players[turn];
+    const [t1, t2] = p.tokens;
+
+    let next1 = { x: t1.x + dx, y: t1.y + dy };
+    let next2 = { x: t2.x + dx, y: t2.y + dy };
+
+    const t1Valid = canEnter(next1.x, next1.y, turn);
+    const t2Valid = canEnter(next2.x, next2.y, turn);
+
+    if (!t1Valid) next1 = { ...t1 };
+    if (!t2Valid) next2 = { ...t2 };
+
+    if (next1.x === next2.x && next1.y === next2.y) {
+      if (!t1Valid) next2 = { ...t2 };
+      else if (!t2Valid) next1 = { ...t1 };
+    }
+
+    const opp = players[turn === 1 ? 2 : 1];
+    if (opp.tokens.some(ot => (ot.x === next1.x && ot.y === next1.y) || (ot.x === next2.x && ot.y === next2.y))) {
+      setStatus("Path blocked by opponent token!");
+      return;
+    }
+
+    const moved1 = next1.x !== t1.x || next1.y !== t1.y;
+    const moved2 = next2.x !== t2.x || next2.y !== t2.y;
+
+    if (!moved1 && !moved2) {
+      setStatus("Movement blocked by wall or mismatched polarity gate!");
+      return;
+    }
+
+    if (manhattan(next1, next2) > MAX_TETHER) {
+      setStatus(`Tether snap prevented! Max distance is ${MAX_TETHER}.`);
+      return;
+    }
+
+    // Net energy delta from entered tiles (+ increases energy, - decreases energy)
+    const delta = (moved1 ? energyGrid[next1.y][next1.x] : 0) + (moved2 ? energyGrid[next2.y][next2.x] : 0);
+
+    if (p.energy + delta < 0) {
+      setStatus(`Not enough energy! This move changes energy by ${delta}, which would drop you below 0.`);
+      return;
+    }
+
+    p.tokens = [next1, next2];
+    p.energy += delta;
+
+    if (checkVictory(turn)) return;
+    const deltaText = delta >= 0 ? `+${delta}` : `${delta}`;
+    endTurn(`Player ${turn} energy ${deltaText} (now ${p.energy}).`);
+  }
+
+  function swapPolarity(playerNum) {
+    if (gameOver || turn !== playerNum) return;
+    const p = players[playerNum];
+    if (p.energy < SWAP_COST) {
+      setStatus(`Not enough energy to swap polarity (requires ${SWAP_COST})!`);
+      return;
+    }
+    p.polarity *= -1;
+    p.energy -= SWAP_COST;
+    setStatus(`Player ${playerNum} swapped polarity to ${p.polarity === 1 ? '+ POS' : '− NEG'} (−${SWAP_COST} Energy)!`);
+    render();
+  }
+
+  function endTurn(prefixMsg = "") {
+    if (gameOver) return;
+    turn = turn === 1 ? 2 : 1;
+
+    if (players[1].energy === 0 && players[2].energy === 0) {
+      gameOver = true;
+      render();
+      setStatus("⚡ DRAW! Both players dropped to 0 energy before reaching their exits.");
+      return;
+    }
+
+    const prefix = prefixMsg ? `${prefixMsg} ` : "";
+    setStatus(`${prefix}Player ${turn}'s turn — Move with Arrow Keys / WASD.`);
+    render();
+  }
+
+  function checkVictory(playerNum) {
+    const p = players[playerNum];
+    const [t1, t2] = p.tokens;
+    const [e1, e2] = p.exits;
+
+    const atExits =
+      ((t1.x === e1.x && t1.y === e1.y) && (t2.x === e2.x && t2.y === e2.y)) ||
+      ((t1.x === e2.x && t1.y === e2.y) && (t2.x === e1.x && t2.y === e1.y));
+
+    if (atExits) {
+      gameOver = true;
+      render();
+      setStatus(`🏆 PLAYER ${playerNum} WINS! Reached the exits with ${p.energy} energy.`);
+      return true;
+    }
+    return false;
+  }
+
+  function setStatus(msg) {
+    document.getElementById('status').innerHTML = msg;
+  }
+
+  function render() {
+    const gridEl = document.getElementById('grid');
+    gridEl.innerHTML = '';
+
+    for (let y = 0; y < SIZE; y++) {
+      for (let x = 0; x < SIZE; x++) {
+        const cell = document.createElement('div');
+        cell.className = 'cell';
+
+        const type = boardLayout[y][x];
+        const val = energyGrid[y][x];
+
+        if (type === 1) {
+          cell.classList.add('wall');
+        } else {
+          if (val > 0) cell.classList.add('val-pos');
+          if (val < 0) cell.classList.add('val-neg');
+
+          const valTag = document.createElement('span');
+          valTag.className = 'cell-val';
+          valTag.textContent = val > 0 ? `+${val}` : `${val}`;
+          cell.appendChild(valTag);
+        }
+
+        if (type === 2) cell.classList.add('gate-pos');
+        if (type === 3) cell.classList.add('gate-neg');
+
+        const isP1Exit = players[1].exits.some(e => e.x === x && e.y === y);
+        const isP2Exit = players[2].exits.some(e => e.x === x && e.y === y);
+        if (isP1Exit) cell.classList.add('exit-p1');
+        if (isP2Exit) cell.classList.add('exit-p2');
+
+        [1, 2].forEach(pNum => {
+          players[pNum].tokens.forEach((tok, idx) => {
+            if (tok.x === x && tok.y === y) {
+              const tEl = document.createElement('div');
+              tEl.className = `token p${pNum}`;
+              tEl.textContent = idx === 0 ? 'A' : 'B';
+              cell.appendChild(tEl);
+            }
+          });
+        });
+
+        gridEl.appendChild(cell);
+      }
+    }
+
+    renderTethers();
+    updateHUD();
+  }
+
+  function renderTethers() {
+    const svg = document.getElementById('tether-svg');
+    svg.innerHTML = '';
+    const cellStep = 55;
+    const offset = 26;
+
+    [1, 2].forEach(pNum => {
+      const [t1, t2] = players[pNum].tokens;
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', t1.x * cellStep + offset);
+      line.setAttribute('y1', t1.y * cellStep + offset);
+      line.setAttribute('x2', t2.x * cellStep + offset);
+      line.setAttribute('y2', t2.y * cellStep + offset);
+      line.setAttribute('stroke', pNum === 1 ? '#00e5ff' : '#ff3d71');
+      line.setAttribute('stroke-width', '4');
+      line.setAttribute('stroke-dasharray', '6 4');
+      line.setAttribute('opacity', '0.85');
+      svg.appendChild(line);
+    });
+  }
+
+  function updateHUD() {
+    [1, 2].forEach(pNum => {
+      const p = players[pNum];
+      const isTurn = turn === pNum && !gameOver;
+
+      document.getElementById(`p${pNum}-card`).className = `player-card ${isTurn ? `active-p${pNum}` : ''}`;
+      document.getElementById(`p${pNum}-turn-tag`).textContent = isTurn ? 'ACTIVE' : '';
+      document.getElementById(`p${pNum}-energy`).textContent = p.energy;
+
+      const net = p.energy - INITIAL_ENERGY;
+      const netEl = document.getElementById(`p${pNum}-net`);
+      netEl.textContent = net > 0 ? `+${net}` : `${net}`;
+      netEl.style.color = net > 0 ? '#34d399' : (net < 0 ? '#fb7185' : 'var(--text)');
+
+      document.getElementById(`p${pNum}-dist`).textContent = `${manhattan(p.tokens[0], p.tokens[1])} / ${MAX_TETHER}`;
+
+      const polBadge = document.getElementById(`p${pNum}-pol`);
+      polBadge.textContent = p.polarity === 1 ? '+ POS' : '− NEG';
+      polBadge.className = `polarity-badge ${p.polarity === 1 ? 'pol-pos' : 'pol-neg'}`;
+
+      document.getElementById(`p${pNum}-swap`).disabled = !isTurn || p.energy < SWAP_COST;
+      document.getElementById(`p${pNum}-pass`).disabled = !isTurn;
+    });
+  }
+
+  window.addEventListener('keydown', (e) => {
+    const keyMap = {
+      ArrowUp: [0, -1], w: [0, -1], W: [0, -1],
+      ArrowDown: [0, 1], s: [0, 1], S: [0, 1],
+      ArrowLeft: [-1, 0], a: [-1, 0], A: [-1, 0],
+      ArrowRight: [1, 0], d: [1, 0], D: [1, 0]
+    };
+    if (keyMap[e.key]) {
+      e.preventDefault();
+      moveActivePlayer(...keyMap[e.key]);
+    }
+  });
+
+  initPlayers();
+  render();
+</script>
+  
+  
 </body>
 </html>
