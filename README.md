@@ -1,4 +1,4 @@
-# ⚡ Twin Current
+#  Twin Current
 
 **Twin Current** is a competitive multi-agent grid puzzle where players guide two synchronized tokens to their respective exits while minimizing total energy consumption. 
 
