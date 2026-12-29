@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Twin Current — Competitive Grid Puzzle</title>
+</head>
+<body>
+
+<header>
+  <h1>Twin Current</h1>
+  <div class="subtitle">Synchronized Magnetic Grid Puzzle</div>
+</header>
+
+<div class="game-layout">
+  <div id="p1-card" class="player-card active-p1">
+    <div class="player-title" style="color: var(--p1);">
+      <span>PLAYER 1 (CYAN)</span>
+      <span id="p1-turn-tag">ACTIVE</span>
+    </div>
+    <div class="stat-row"><span>Energy:</span> <span id="p1-energy" class="stat-val">25</span></div>
+    <div class="stat-row"><span>Net Change:</span> <span id="p1-net" class="stat-val">0</span></div>
+    <div class="stat-row"><span>Tether Dist (Max 3):</span> <span id="p1-dist" class="stat-val">2</span></div>
+    <div class="stat-row"><span>Polarity:</span> <span id="p1-pol" class="polarity-badge pol-pos">+ POS</span></div>
+    <div class="btn-group">
+      <button id="p1-swap" onclick="swapPolarity(1)">Swap Polarity (−3 Energy)</button>
+      <button id="p1-pass" onclick="endTurn()">Pass Turn</button>
+    </div>
+  </div>
+
+  <div class="board-wrapper">
+    <svg id="tether-svg" class="tether-layer"></svg>
+    <div id="grid" class="grid"></div>
+  </div>
+
+  <div id="p2-card" class="player-card">
+    <div
+</head>
+<body>
+
+<header>
+  <h1>Twin Current</h1>
+  <div class="subtitle">Synchronized Magnetic Grid Puzzle</div>
+</header>
+
+<div class="game-layout">
+  <div id="p1-card" class="player-card active-p1">
+    <div class="player-title" style="color: var(--p1);">
+      <span>PLAYER 1 (CYAN)</span>
+      <span id="p1-turn-tag">ACTIVE</span>
+    </div>
+    <div class="stat-row"><span>Energy:</span> <span id="p1-energy" class="stat-val">25</span></div>
+    <div class="stat-row"><span>Net Change:</span> <span id="p1-net" class="stat-val">0</span></div>
+    <div class="stat-row"><span>Tether Dist (Max 3):</span> <span id="p1-dist" class="stat-val">2</span></div>
+    <div class="stat-row"><span>Polarity:</span> <span id="p1-pol" class="polarity-badge pol-pos">+ POS</span></div>
+    <div class="btn-group">
+      <button id="p1-swap" onclick="swapPolarity(1)">Swap Polarity (−3 Energy)</button>
+      <button id="p1-pass" onclick="endTurn()">Pass Turn</button>
+    </div>
+  </div>
+
+  <div class="board-wrapper">
+    <svg id="tether-svg" class="tether-layer"></svg>
+    <div id="grid" class="grid"></div>
+  </div>
+
+  <div id="p2-card" class="player-card">
+    <div class="player-title" style="color: var(--p2);">
+      <span>PLAYER 2 (CRIMSON)</span>
+      <span id="p2-turn-tag"></span>
+    </div>
+    <div class="stat-row"><span>Energy:</span> <span id="p2-energy" class="stat-val">25</span></div>
+    <div class="stat-row"><span>Net Change:</span> <span id="p2-net" class="stat-val">0</span></div>
+    <div class="stat-row"><span>Tether Dist (Max 3):</span> <span id="p2-dist" class="stat-val">2</span></div>
+    <div class="stat-row"><span>Polarity:</span> <span id="p2-pol" class="polarity-badge pol-neg">− NEG</span></div>
+    <div class="btn-group">
+      <button id="p2-swap" onclick="swapPolarity(2)" disabled>Swap Polarity (−3 Energy)</button>
+      <button id="p2-pass" onclick="endTurn()" disabled>Pass Turn</button>
+    </div>
+  </div>
+</div>
+
+<div id="status" class="status-bar">
+  Player 1's turn — Use <b>Arrow Keys</b> or <b>WASD</b> to move both linked tokens simultaneously.
+</div>
+<div class="controls-hint">
+  <b>Rules:</b> Start with <b>25 Energy</b>. Stepping onto <span style="color:#34d399;font-weight:bold;">+N</span> tiles increases energy; <span style="color:#fb7185;font-weight:bold;">−N</span> tiles decrease energy (blocked tokens = 0). <b>P+</b> / <b>P−</b> gates require matching token polarity. Max tether = 3.
+</div>
+<button class="reset-btn" onclick="resetGame()">Reset Match</button>
+</body>
+</html>
