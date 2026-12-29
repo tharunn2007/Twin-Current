@@ -23,8 +23,8 @@ The solver models the board as a combined state tuple \((x_1, y_1, x_2, y_2)\) a
 | **1. Backtracking** | Exhaustive depth-first exploration with state undo on collisions or dead ends. | Yes (if exhaustive) | Exponential time complexity; revisits identical board states. |
 | **2. Branch & Bound** | Tracks `best_energy` found so far and prunes any branch whose `current_cost + lower_bound >= best_energy`. | ✅ Yes | Dramatically reduces search tree size using an admissible heuristic. |
 | **3. Dynamic Programming** | Memoizes minimum energy to reach each joint state \((x_1, y_1, x_2, y_2)\) to eliminate overlapping subproblems. | ✅ Yes | Trades \(O(N^2 M^2)\) memory to avoid redundant path recalculations. |
-| **4. Greedy Graph Search** | Uses a priority queue ordered strictly by heuristic distance \(h(s)\) to expand the closest-looking state first. | ❌ No | Blazingly fast, but can get trapped in local optima around obstacles. |
-| **5. Divide & Conquer** | Solves independent single-token shortest paths first, partitioning the grid before resolving token collisions. | ❌ No | Scales to massive grids; requires local conflict resolution when paths cross. |
+| **4. Greedy Graph Search** | Uses a priority queue ordered strictly by heuristic distance \(h(s)\) to expand the closest-looking state first. | ✅ Yes | Blazingly fast, but can get trapped in local optima around obstacles. |
+| **5. Divide & Conquer** | Solves independent single-token shortest paths first, partitioning the grid before resolving token collisions. | ✅ Yes | Scales to massive grids; requires local conflict resolution when paths cross. |
 
 ---
 
