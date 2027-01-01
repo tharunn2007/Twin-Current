@@ -8,7 +8,7 @@ import {
   newMatch,
   reduceMatch,
 } from '../game/match.js'
-import { playSound } from './sound.js'
+import { playSound, playUiSound } from './sound.js'
 import './theme.css'
 
 const keys = {
@@ -80,7 +80,17 @@ export default function App() {
   // Play sound & clear dismissed state on new events
   useEffect(() => {
     if (!match.over) setResultDismissed(false)
-    if (match.lastEvent) playSound(match.lastEvent, soundOn)
+    if (!match.lastEvent) return
+    let enteredExit = false
+    if (match.lastEvent.type === 'move' && Array.isArray(match.lastEvent.tokensTo)) {
+      const mover = match.players[match.lastEvent.player]
+      enteredExit = match.lastEvent.tokensTo.some(
+        (t, i) =>
+          match.lastEvent.moved?.[i] &&
+          mover?.exits?.some(e => e.x === t.x && e.y === t.y)
+      )
+    }
+    playSound(match.lastEvent, soundOn, { enteredExit })
   }, [match.lastEvent?.id, match.over, soundOn])
 
   // Optional Player 2 Bot AI
@@ -206,7 +216,10 @@ export default function App() {
             className="arena-select"
             aria-label="Select arena"
             value={arena.id}
-            onChange={e => dispatch({ type: 'level', levelId: e.target.value })}
+            onChange={e => {
+              playUiSound('click', soundOn)
+              dispatch({ type: 'level', levelId: e.target.value })
+            }}
           >
             {ARENAS.map(a => (
               <option key={a.id} value={a.id}>
@@ -240,7 +253,11 @@ export default function App() {
             className="icon-btn"
             aria-pressed={soundOn}
             aria-label={soundOn ? 'Mute sound effects' : 'Enable sound effects'}
-            onClick={() => setSoundOn(s => !s)}
+            onClick={() => {
+              const next = !soundOn
+              setSoundOn(next)
+              if (next) playUiSound('click', true)
+            }}
             title="Toggle sound effects"
           >
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -262,7 +279,13 @@ export default function App() {
           <button type="button" onClick={() => rules.current?.showModal()}>
             How to play
           </button>
-          <button type="button" onClick={() => dispatch('reset')}>
+          <button
+            type="button"
+            onClick={() => {
+              playUiSound('reset', soundOn)
+              dispatch('reset')
+            }}
+          >
             ↻ Reset
           </button>
         </div>
@@ -339,7 +362,10 @@ export default function App() {
                   aria-label={'Move ' + dir}
                   data-blocked={blocked ? 'true' : undefined}
                   data-wins={!match.over && info.valid && info.wins ? 'true' : undefined}
-                  onMouseEnter={() => setPreviewDir(dir)}
+                  onMouseEnter={() => {
+                    setPreviewDir(dir)
+                    if (!blocked && !match.over) playUiSound('hover', soundOn)
+                  }}
                   onMouseLeave={() => setPreviewDir(null)}
                   onFocus={() => setPreviewDir(dir)}
                   onBlur={() => setPreviewDir(null)}
