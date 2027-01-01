@@ -25,22 +25,41 @@ bun run dev
 
 Open the address Bun prints. Run `bun test` for game and rendering tests and `bun run build` to generate the static site in `ui/dist/`.
 
-## Controls & Rules
+## How to Play
 
-Use arrow keys, `WASD`, the on-screen arrows, or swipe on the board. First to get both linked tokens (`A` and `B`) to their own numbered exits in either order wins. A move or pass ends your turn. Swapping polarity costs `3` energy and keeps your turn.
+Twin Current is played on a **10×10 magnetic grid** by two players on one device (or solo using **vs Bot** for Player 2). Each player controls a linked pair of tokens (**A** and **B**) starting at the top corners with **25 energy**:
 
-- **Energy:** Each player starts with `25` energy. Only entered tiles apply their signed values (`+` green, `−` coral). A move cannot take energy below zero.
-- **Collisions & tether:** Walls, edges, and gates of the wrong polarity stop individual tokens. Tokens cannot overlap. Horizontal + vertical separation cannot exceed `3`.
-- **Draw:** If both players end a turn at zero energy, the game ends in a draw.
+- **Player 1** starts Positive (`+`) at `A1` / `C1` and aims for `EXIT 1` (`H10` / `J10`).
+- **Player 2** starts Negative (`−`) at `H1` / `J1` and aims for `EXIT 2` (`A10` / `C10`).
+
+### Goal
+Be the first player to place **both** of your linked tokens (**A** and **B**) onto your two matching numbered exits (in either order) to win.
+
+### On Your Turn
+You can take actions with **arrow keys**, **WASD**, the **on-screen arrow buttons**, or by **swiping directly on the board**:
+
+1. **Move (ends your turn):** Shifts both **A** and **B** one square in the chosen direction. Hover or focus any arrow button first to preview landing positions and energy deltas (`+2`, `−3`, `0`, or `✕` blocked).
+2. **Swap polarity (keeps your turn, costs `3` energy):** Flips your polarity between **+ Positive** and **− Negative** so you can pass through matching gates.
+3. **Pass (ends your turn):** Skip your move without spending energy.
+
+### Rules
+- **Energy:** Every non-wall tile has a signed energy value (`+` green adds energy, `−` coral subtracts it). Only tiles a token **actually enters** count—a blocked token scores `0`. A move cannot drop your energy below `0`.
+- **Polarity Gates:** Blue **`P+`** gates only let **+ Positive** tokens pass; coral **`P−`** gates only let **− Negative** tokens pass. Locked gates for the active player appear hatched with `✕`.
+- **Walls, Edges & Overlap:** Walls, board edges, and mismatched gates stop only that individual token (the other can still slide). Tokens cannot land on the same square or occupy an opponent's square.
+- **Tether Limit:** The Manhattan distance (`|x1 − x2| + |y1 − y2|`) between your **A** and **B** tokens cannot exceed **`3`**.
+- **Draw:** If both players end a turn at `0` energy, the match ends in a draw.
+- **Undo & Arenas:** Use **`Z` / `Ctrl+Z`** (or the **Undo** button) to rewind moves, and pick between **Twin Circuit** (original default), **Polarity Bridge**, and **Core Vault** in the top bar.
+
+### Controls & Shortcuts
 
 | Shortcut | Action |
 | --- | --- |
-| `↑ ↓ ← →` / `W A S D` | Move both linked tokens |
+| `↑ ↓ ← →` / `W A S D` / Swipe | Move both linked tokens |
 | `E` / `Q` | Swap polarity (−3 energy) |
 | `P` | Pass turn |
 | `Z` / `Ctrl+Z` | Undo last action |
 | `R` | Reset match |
-| `?` | Open rules dialog |
+| `?` | Open in-game rules dialog |
 | `Esc` | Close rules / inspect finished board |
 
 ## Four-person workflow
