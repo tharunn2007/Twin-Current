@@ -51,7 +51,8 @@
   font: 700 2.35cqw/1 ui-monospace, 'SFMono-Regular', Consolas, monospace;
   border-radius: 1.4cqw;
   background: var(--board-well);
-  padding: 0.25cqw;
+  padding: 0;
+  box-shadow: 0 0 0 0.28cqw var(--board-well);
   touch-action: none;
   user-select: none;
 }
@@ -190,11 +191,11 @@
 }
 
 .links line {
-  stroke: var(--ink-fixed);
+  stroke: var(--tether-idle);
   stroke-width: 0.1;
   stroke-linecap: round;
   stroke-dasharray: 0.16 0.1;
-  opacity: 0.58;
+  opacity: 0.85;
   transition: x1 0.24s cubic-bezier(0.22, 1, 0.36, 1),
     y1 0.24s cubic-bezier(0.22, 1, 0.36, 1),
     x2 0.24s cubic-bezier(0.22, 1, 0.36, 1),
@@ -295,8 +296,8 @@
 
 .token-pol {
   position: absolute;
-  right: -0.6cqw;
-  top: -0.6cqw;
+  right: -0.55cqw;
+  bottom: -0.55cqw;
   width: 2.55cqw;
   height: 2.55cqw;
   border-radius: 50%;

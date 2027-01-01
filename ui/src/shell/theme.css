@@ -19,6 +19,7 @@
   --board-well: #151420;
   --board-coord: #a7a3bc;
   --board-shadow: 0 7px 0 #11101a, 0 18px 34px rgba(24, 22, 38, 0.18);
+  --tether-idle: rgba(30, 29, 42, 0.58);
 
   --gain-1: #d4f7e4;
   --gain-2: #b4efd0;
@@ -58,6 +59,7 @@
   --board-well: #090d16;
   --board-coord: #7f8ea8;
   --board-shadow: 0 16px 40px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(148, 163, 184, 0.14);
+  --tether-idle: rgba(203, 213, 225, 0.72);
 
   --gain-1: rgba(16, 185, 129, 0.15);
   --gain-2: rgba(16, 185, 129, 0.25);
@@ -178,6 +180,7 @@ button:focus-visible, select:focus-visible {
 .icon-btn[aria-pressed="true"] {
   background: var(--yellow);
   color: var(--ink-fixed);
+  border-color: var(--ink-fixed);
 }
 
 .app-main {
@@ -255,15 +258,15 @@ button:focus-visible, select:focus-visible {
 }
 
 .controls-bar {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: center;
-  gap: 14px 20px;
+  gap: 14px 18px;
   margin: 18px auto 0;
 }
 
 .moves {
+  grid-column: 2;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -310,6 +313,8 @@ button:focus-visible, select:focus-visible {
 .dir-delta[data-sign="blocked"] { background: #64748b; color: #fff; }
 
 .utility-strip {
+  grid-column: 3;
+  justify-self: start;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -512,7 +517,13 @@ dialog::backdrop {
   }
   .arena { display: contents; }
   .board-wrap { grid-row: 3; }
-  .controls-bar { grid-row: 4; margin-top: 4px; }
+  .controls-bar {
+    grid-row: 4;
+    margin-top: 4px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
   .history-strip { grid-row: 5; margin-top: 2px; }
   .moves .hint-label { display: none; }
   .brand { font-size: 21px; }
