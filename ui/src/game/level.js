@@ -1,7 +1,7 @@
-export const SIZE = 10;
-export const MAX_TETHER = 3;
-export const INITIAL_ENERGY = 25;
-export const SWAP_COST = 3;
+export const SIZE = 10
+export const MAX_TETHER = 3
+export const INITIAL_ENERGY = 25
+export const SWAP_COST = 3
 
 // 0: empty, 1: wall, 2: P+ polarity gate, 3: P- polarity gate
 export const boardLayout = [
@@ -14,8 +14,8 @@ export const boardLayout = [
   [1,0,3,0,1,1,0,2,0,1],
   [0,0,3,3,0,0,2,2,0,0],
   [0,1,0,0,0,0,0,0,1,0],
-  [0,0,0,1,0,0,1,0,0,0]
-];
+  [0,0,0,1,0,0,1,0,0,0],
+]
 
 // Signed energy delta per square (+ increases energy, - decreases energy, 0 for walls)
 export const energyGrid = [
@@ -28,5 +28,80 @@ export const energyGrid = [
   [ 0,-2,+3,-1, 0, 0,-1,+3,-2, 0],
   [-1,+1,-2,-3,+2,+2,-3,-2,+1,-1],
   [-1, 0,+2,-2,-1,-1,-2,+2, 0,-1],
-  [-1,-1,-1, 0,+2,+2, 0,-1,-1,-1]
-];
+  [-1,-1,-1, 0,+2,+2, 0,-1,-1,-1],
+]
+
+export const ARENAS = [
+  {
+    id: 'classic',
+    name: 'Twin Circuit',
+    difficulty: 'Classic',
+    description: 'Balanced polarity quadrants with wide central crossing lanes.',
+    boardLayout,
+    energyGrid,
+  },
+  {
+    id: 'bridge',
+    name: 'Polarity Bridge',
+    difficulty: 'Tactical',
+    description: 'Dual airlock bridges divide the grid—time every polarity swap.',
+    boardLayout: [
+      [0,0,0,0,1,1,0,0,0,0],
+      [0,1,0,0,0,0,0,0,1,0],
+      [0,0,0,2,0,0,3,0,0,0],
+      [0,0,1,0,0,0,0,1,0,0],
+      [2,0,0,1,3,2,1,0,0,3],
+      [3,0,0,1,2,3,1,0,0,2],
+      [0,0,1,0,0,0,0,1,0,0],
+      [0,0,0,3,0,0,2,0,0,0],
+      [0,1,0,0,0,0,0,0,1,0],
+      [0,0,0,0,1,1,0,0,0,0],
+    ],
+    energyGrid: [
+      [-1,-1,-1,+2, 0, 0,+2,-1,-1,-1],
+      [-1, 0,+1,-1,+2,+2,-1,+1, 0,-1],
+      [-1,+1,-2,+3,-1,-1,+3,-2,+1,-1],
+      [+2,-1, 0,-2,+2,+2,-2, 0,-1,+2],
+      [-2,+2,-1, 0,+3,+3, 0,-1,+2,-2],
+      [-2,+2,-1, 0,+3,+3, 0,-1,+2,-2],
+      [+2,-1, 0,-2,+2,+2,-2, 0,-1,+2],
+      [-1,+1,-2,+3,-1,-1,+3,-2,+1,-1],
+      [-1, 0,+1,-1,+2,+2,-1,+1, 0,-1],
+      [-1,-1,-1,+2, 0, 0,+2,-1,-1,-1],
+    ],
+  },
+  {
+    id: 'vault',
+    name: 'Core Vault',
+    difficulty: 'Expert',
+    description: 'High-yield central reactor flanked by tight walls and mirrored gates.',
+    boardLayout: [
+      [0,0,0,0,0,0,0,0,0,0],
+      [0,2,0,1,0,0,1,0,3,0],
+      [0,0,0,0,2,3,0,0,0,0],
+      [0,1,0,1,0,0,1,0,1,0],
+      [0,0,3,0,0,0,0,2,0,0],
+      [0,0,2,0,0,0,0,3,0,0],
+      [0,1,0,1,0,0,1,0,1,0],
+      [0,0,0,0,3,2,0,0,0,0],
+      [0,3,0,1,0,0,1,0,2,0],
+      [0,0,0,0,0,0,0,0,0,0],
+    ],
+    energyGrid: [
+      [-1,-1,-1,+1,+2,+2,+1,-1,-1,-1],
+      [-1,+3,-2, 0,+1,+1, 0,-2,+3,-1],
+      [-1,-1,+2,-1,-2,-2,-1,+2,-1,-1],
+      [+1, 0,-1, 0,+3,+3, 0,-1, 0,+1],
+      [+2,-2,+2,-2,+3,+3,-2,+2,-2,+2],
+      [+2,-2,+2,-2,+3,+3,-2,+2,-2,+2],
+      [+1, 0,-1, 0,+3,+3, 0,-1, 0,+1],
+      [-1,-1,+2,-1,-2,-2,-1,+2,-1,-1],
+      [-1,+3,-2, 0,+1,+1, 0,-2,+3,-1],
+      [-1,-1,-1,+1,+2,+2,+1,-1,-1,-1],
+    ],
+  },
+]
+
+export function getArena(levelId = 'classic') {
+  return ARENAS.find(arena => arena.id === levelId) || ARENAS[0]
+}
