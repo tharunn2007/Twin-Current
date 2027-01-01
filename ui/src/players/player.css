@@ -1,0 +1,31 @@
+.player {
+  background: var(--paper);
+  border: var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  background: var(--team);
+  border-bottom: var(--line);
+}
+.identity h2 { margin: 0; letter-spacing: -1px; font-size: 24px }
+.stats { padding: 18px; display: grid; gap: 14px; font-size: 15px }
+.stats > div { display: flex; align-items: center; justify-content: space-between }
+.energy { font-weight: 700 }
+.energy strong { font-size: 32px; line-height: 1 }
+.meter { border: 2px solid; border-radius: 4px; overflow: hidden; margin: -6px 0 6px }
+.meter div { height: 10px; background: var(--team) }
+.stats button:first-of-type { background: var(--team); margin-top: 6px }
+@media (max-width: 600px) {
+  .identity { padding: 6px; gap: 4px }
+  .identity svg { width: 32px; height: 34px }
+  .identity h2 { font-size: 18px }
+  .stats { padding: 9px; gap: 9px; font-size: 12px }
+  .stats button { padding: 7px 1px; font-size: 12px }
+  .energy strong { font-size: 23px }
+}
